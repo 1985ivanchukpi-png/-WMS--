@@ -1,0 +1,51 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: wms_db_prod
+    restart: always
+    environment:
+      POSTGRES_USER: pavel_admin
+      POSTGRES_PASSWORD: wms_password_2026
+      POSTGRES_DB: wms_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+    networks:
+      - wms_network
+
+  api:
+    build: .
+    container_name: wms_api
+    restart: always
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    networks:
+      - wms_network
+
+  bot:
+    build: .
+    container_name: wms_bot
+    restart: always
+    command: python bot.py
+    depends_on:
+      - api
+    links:
+      - api
+    networks:
+      - wms_network
+
+  adminer:
+    image: adminer
+    container_name: wms_adminer
+    restart: always
+    ports:
+      - "8080:8080"
+    networks:
+      - wms_network
+
+networks:
+  wms_network:
+    driver: bridge
